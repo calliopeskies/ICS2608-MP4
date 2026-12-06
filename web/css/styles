@@ -1,0 +1,711 @@
+/* will modify more soon hehehehe
+
+   TABLE OF CONTENTS
+     1. Fonts and overall design ng page
+     2. Base (reset + element defaults)
+     3. Accessibility helpers (skip link, focus ring)
+     4. Layout (page shell, header, footer, main, dashboard grid)
+     5. Components
+          5.1 Page header
+          5.2 Panel
+          5.3 Form
+          5.4 Button
+          5.5 Checkbox
+          5.6 Badge
+          5.7 Member list
+          5.8 Task list
+          5.9 Task row
+          5.10 Error page
+     6. User preferences (reduced motion)
+
+/*This is the part of the code concerning the fonts, I used Inter since its used
+by most web applications, but I also considered other fonts such as variations 
+of Sans and Roboto. each font-face represents the Inter fonts of different 
+weights */
+@font-face {
+    font-family: "Inter";
+    font-weight: 400; /*for lighter fonts*/
+    font-style: normal;         
+    font-display: swap;
+    src: url("fonts/Inter-Regular.woff") format("woff");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 500; /*for regular fonts*/
+    font-style: normal;
+    font-display: swap;
+    src: url("fonts/Inter-Medium.woff") format("woff");
+}
+
+@font-face {
+    font-family: "Inter";
+    font-weight: 600; /*for fonts with heavy/main emphasis*/
+    font-style: normal;
+    font-display: swap;
+    src: url("fonts/Inter-SemiBold.woff") format("woff");
+}
+
+/*using root to be the baseline design for the overall page. Included here is 
+the colors of parts of the web app. Most importantly, here lies the measurements
+and/or sizes of the elements used in the web app using Responsive Design. We
+used resources like a contrast checker to see if it passes accesibility. */
+:root {
+    color-scheme: light;
+
+    /* Colors used for the background*/
+    --color-canvas: #f8f7f4;
+    --color-surface: #ffffff;
+
+    /* Colors used for text. Note that colors contrast the background
+    according to WCAG guidelines for accessibility. */
+    --color-text: #242b35;
+    --color-text-muted: #5a6370;
+
+    /* Colors used for the slight tinge of border color. note that colors
+    contrast the elements on the boxes and the background according to WCAG
+    guidelines for accessibility. */
+    --color-border: #e3e0da;
+    --color-border-control: #7b838d;
+
+    /* Colors used for buttton accessibility to ensure that the user will
+    know if the button is active, hovered on, focused etc..*/
+    --color-accent: #526d82;
+    --color-accent-hover: #435a6c;
+    --color-accent-subtle: #eaeff3;
+    --color-on-accent: #ffffff;
+    --color-focus: #526d82;
+    --color-success: #dce8e1;
+    --color-on-success: #1f4d36;
+    --color-neutral: #efede8; 
+    --color-danger: #b3261e;
+    --color-danger-subtle: #fbedeb;
+
+    /* A very important part of the code, the spacing that adjusts to the user's
+    web size */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* ---- Typography ---- */
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+
+    /* Weights express importance: 600 only for the page title and primary
+       emphasis, 500 for section titles/labels/task names, 400 for the rest. */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.1875rem;
+    --text-xl: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);  /* fluid page title */
+    --text-display: 3rem;                                  /* error code */
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+
+    /* ---- Shape and depth ---- */
+    --radius: 0.375rem;
+    --shadow-sm: 0 1px 2px rgba(36, 43, 53, 0.06);
+
+    /* ---- Motion (set to 0ms in the reduced-motion block at the bottom) ---- */
+    --duration: 150ms;
+    --ease: ease-out;
+
+    /* ---- Layout sizes ---- */
+    --size-content: 72rem;   /* widest page (admin dashboard) */
+    --size-reading: 48rem;   /* user dashboard */
+    --size-narrow: 28rem;    /* login and error pages */
+    --size-control: 2.75rem; /* minimum height of buttons/inputs (touch friendly) */
+}
+
+
+/* ==========================================================================
+   2. BASE
+   A small reset, then sensible defaults for plain HTML elements.
+   ========================================================================== */
+
+/* Include padding and border inside an element's width. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* Stop mobile browsers from resizing text on their own. */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* Page-wide text and background. Sizes are in rem so zooming works. */
+body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-normal);
+    color: var(--color-text);
+    background-color: var(--color-canvas);
+}
+
+/* Remove default margins; spacing is controlled with gap and padding. */
+h1,
+h2,
+h3,
+p,
+ul {
+    margin: 0;
+}
+
+/* Headings share one line-height. Browsers make headings bold by default,
+   so we reset that here; each component sets its own weight. */
+h1,
+h2,
+h3 {
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-tight);
+}
+
+/* Lists used as UI (members, tasks) have no bullets or padding.
+   The JSPs add role="list" so screen readers still announce them as lists. */
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+/* Links keep their underline so they are not identified by color alone. */
+a {
+    color: var(--color-accent);
+}
+
+a:hover {
+    color: var(--color-accent-hover);
+}
+
+
+/* ==========================================================================
+   3. ACCESSIBILITY HELPERS
+   ========================================================================== */
+
+/* Keyboard focus ring for every interactive element (WCAG 2.4.7).
+   :focus-visible shows the ring for keyboard users, not for mouse clicks. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* Skip link: hidden above the viewport until a keyboard user tabs to it,
+   so they can jump past the header straight to <main> (WCAG 2.4.1). */
+.skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-4);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    border-radius: var(--radius);
+    transform: translateY(-300%);
+    transition: transform var(--duration) var(--ease);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    color: var(--color-on-accent);
+}
+
+
+/* ==========================================================================
+   4. LAYOUT
+   ========================================================================== */
+
+/* PAGE (applied to <body>): a column that is at least as tall as the screen,
+   so the footer sits at the bottom even on short pages. */
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* SITE HEADER / SITE FOOTER: the two bars printed from the servlet context
+   attributes "headerStuff" and "footerStuff". */
+.site-header,
+.site-footer {
+    font-size: var(--text-sm);
+    text-align: center;
+    color: var(--color-text-muted);
+    background-color: var(--color-surface);
+}
+
+.site-header {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.site-footer {
+    border-top: 1px solid var(--color-border);
+}
+
+/* Keeps header/footer text aligned with the page content width. */
+.site-header__inner,
+.site-footer__inner {
+    max-width: var(--size-content);
+    margin-inline: auto;
+    padding: var(--space-3) var(--space-4);
+}
+
+/* The context attributes contain a plain <p> tag we do not control from the
+   JSP, so we style it by element selector here. */
+.site-header__inner p,
+.site-footer__inner p {
+    margin: 0;
+}
+
+/* SITE MAIN (the <main> element): centered content column.
+   flex: 1 pushes the footer down. */
+.site-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--size-content);
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-4);
+}
+
+/* Modifier: medium column for the user dashboard. */
+.site-main--reading {
+    max-width: var(--size-reading);
+}
+
+/* Modifier: small column for login and error pages, with extra top space. */
+.site-main--narrow {
+    max-width: var(--size-narrow);
+    padding-top: var(--space-7);
+}
+
+/* DASHBOARD (admin page): one column on phones and tablets.
+   Source order is kept the same as visual order for screen readers. */
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+/* Stacks the panels inside each dashboard column. */
+.dashboard__sidebar,
+.dashboard__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0; /* lets long words wrap instead of widening the grid */
+}
+
+/* Modifier: two columns (sidebar + task list) on wide screens. */
+@media (min-width: 60rem) {
+    .dashboard--split {
+        grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    }
+}
+
+/* Larger screens get a little more breathing room. */
+@media (min-width: 40rem) {
+    .site-main {
+        padding: var(--space-6) var(--space-5);
+    }
+
+    .site-main--narrow {
+        padding-top: var(--space-7);
+    }
+}
+
+
+/* ==========================================================================
+   5. COMPONENTS
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   5.1 PAGE HEADER: title, role label and welcome line on the dashboards.
+   -------------------------------------------------------------------------- */
+.page-header {
+    margin-bottom: var(--space-5);
+}
+
+/* The one heading that gets the heaviest weight and the largest size. */
+.page-header__title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+}
+
+/* "Team Member" / "Team Leader" label: quiet, regular weight. */
+.page-header__role {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+}
+
+.page-header__welcome {
+    margin-top: var(--space-2);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.2 PANEL: the white surface that groups related content.
+   Children are spaced with gap, so no margin hacks are needed inside.
+   -------------------------------------------------------------------------- */
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 40rem) {
+    .panel {
+        padding: var(--space-5);
+    }
+}
+
+/* Section title: medium weight, smaller than the page title. */
+.panel__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-medium);
+}
+
+/* Modifier: used when the panel title is also the page's <h1>. */
+.panel__title--large {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+}
+
+
+/* --------------------------------------------------------------------------
+   5.3 FORM: labels, inputs, selects, hints and button rows.
+   -------------------------------------------------------------------------- */
+
+/* Default form: fields stacked vertically. */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* Modifier: fields and button sit side by side and wrap when space runs out. */
+.form--inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+/* One label + its input (+ optional hint). */
+.form__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.form__label {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+}
+
+/* Shared by <input> and <select>. 1rem font stops iOS from zooming in. */
+.form__control {
+    width: 100%;
+    min-height: var(--size-control);
+    padding: var(--space-2) var(--space-3);
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-control);
+    border-radius: var(--radius);
+    transition: border-color var(--duration) var(--ease),
+                box-shadow var(--duration) var(--ease);
+}
+
+.form__control:hover {
+    border-color: var(--color-text);
+}
+
+/* Shown only after the user has interacted with a field that is invalid
+   (for example a username that does not match the allowed pattern). */
+.form__control:user-invalid {
+    border-color: var(--color-danger);
+}
+
+/* Helper text under a field. Linked to the input with aria-describedby. */
+.form__hint {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+/* Row that holds the submit button(s). */
+.form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.4 BUTTON: works on <button> and on <a> (links that look like buttons).
+   Default = primary (filled). Modifiers below must stay AFTER this block
+   because they have the same specificity and rely on source order.
+   -------------------------------------------------------------------------- */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--size-control);
+    padding: var(--space-2) var(--space-4);
+    font: inherit;
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-tight);
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-on-accent);
+    background-color: var(--color-accent);
+    /* A real border keeps the button visible in Windows High Contrast mode. */
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease),
+                border-color var(--duration) var(--ease),
+                color var(--duration) var(--ease);
+}
+
+.button:hover {
+    color: var(--color-on-accent);
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+/* Modifier: outlined button for less important actions (Save, Assign). */
+.button--secondary {
+    color: var(--color-accent);
+    background-color: var(--color-surface);
+}
+
+.button--secondary:hover {
+    color: var(--color-accent-hover);
+    background-color: var(--color-accent-subtle);
+    border-color: var(--color-accent-hover);
+}
+
+/* Modifier: outlined red button for destructive actions (Delete). */
+.button--danger {
+    color: var(--color-danger);
+    background-color: var(--color-surface);
+    border-color: var(--color-danger);
+}
+
+.button--danger:hover {
+    color: var(--color-danger);
+    background-color: var(--color-danger-subtle);
+    border-color: var(--color-danger);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.5 CHECKBOX: native checkbox enlarged, with the whole label clickable.
+   -------------------------------------------------------------------------- */
+.checkbox {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.checkbox__input {
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0.125rem 0 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+/* Long task titles wrap instead of overflowing. */
+.checkbox__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* --------------------------------------------------------------------------
+   5.6 BADGE: small "Completed" / "Pending" label.
+   The word is always shown, so status is never conveyed by color alone.
+   Only "Completed" uses a color; "Pending" stays neutral.
+   -------------------------------------------------------------------------- */
+.badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    color: var(--color-text);
+    background-color: var(--color-neutral);
+    /* Transparent border is invisible normally, but shows in Windows
+       High Contrast mode so the badge keeps its outline. */
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+.badge--done {
+    color: var(--color-on-success);
+    background-color: var(--color-success);
+}
+
+.badge--pending {
+    color: var(--color-text);
+    background-color: var(--color-neutral);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.7 MEMBER LIST: workspace members shown as small tags.
+   -------------------------------------------------------------------------- */
+.member-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.member-list__item {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.8 TASK LIST: tasks are plain rows inside one card, separated by thin
+   lines, instead of a separate card for every task.
+   -------------------------------------------------------------------------- */
+.task-list__items {
+    display: flex;
+    flex-direction: column;
+}
+
+/* "No tasks assigned to you." */
+.task-list__empty {
+    color: var(--color-text-muted);
+}
+
+/* "Completed X of Y" line at the bottom of the list. */
+.task-list__summary {
+    padding-top: var(--space-4);
+    font-weight: var(--weight-medium);
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.9 TASK ROW: one task. Text on the left, actions on the right.
+   On narrow screens the actions wrap underneath the text.
+   -------------------------------------------------------------------------- */
+.task-row {
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-border);
+}
+
+/* The flex container inside the row. On the user page this is the <form>. */
+.task-row__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+}
+
+/* Left side: task name + status. Grows, and wraps when space runs out. */
+.task-row__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+/* Task name: medium weight so it stands out from the status line. */
+.task-row__title {
+    font-weight: var(--weight-medium);
+    overflow-wrap: anywhere;
+}
+
+/* "Status: [badge]" line: small and quiet. */
+.task-row__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+
+/* Right side: the Assign / Delete / Save controls. */
+.task-row__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+}
+
+
+/* --------------------------------------------------------------------------
+   5.10 ERROR PAGE: 400 / 403 / 404 / 500 and the login-error page.
+   Used together with .panel, which already provides spacing.
+   -------------------------------------------------------------------------- */
+.error-page {
+    align-items: flex-start;
+}
+
+/* Big status code, e.g. "404". */
+.error-page__code {
+    font-size: var(--text-display);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    color: var(--color-accent);
+}
+
+.error-page__title {
+    font-size: var(--text-xl);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+}
+
+/* Explanation or the message passed from LoginServlet. */
+.error-page__text {
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================================
+   6. USER PREFERENCES
+   ========================================================================== */
+
+/* Respect "reduce motion" system settings (WCAG 2.3.3): all transitions
+   that read --duration become instant. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duration: 0ms;
+    }
+}
